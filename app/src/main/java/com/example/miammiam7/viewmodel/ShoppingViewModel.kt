@@ -1,9 +1,9 @@
-package com.example.miammiam6.viewmodel
+package com.example.miammiam7.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.miammiam6.data.ShoppingItemEntity
-import com.example.miammiam6.repository.ShoppingRepository
+import com.example.miammiam7.data.ShoppingItemEntity
+import com.example.miammiam7.repository.ShoppingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -27,4 +27,5 @@ class ShoppingViewModel @Inject constructor(
   }
 
   fun deleteChecked() { viewModelScope.launch { repo.deleteChecked() } }
+  fun update(item: ShoppingItemEntity) { viewModelScope.launch { repo.update(item) } }
 }

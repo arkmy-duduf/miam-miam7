@@ -7,10 +7,10 @@
     android:name=".MiamApp"
     android:allowBackup="true"
     android:icon="@mipmap/ic_launcher"
-    android:label="Miam-Miam6"
+    android:label="Miam-Miam 7"
     android:roundIcon="@mipmap/ic_launcher_round"
     android:supportsRtl="true"
-    android:theme="@style/Theme.MiamMiam6">
+    android:theme="@style/Theme.MiamMiam7">
     <activity android:name=".MainActivity" android:exported="true">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />

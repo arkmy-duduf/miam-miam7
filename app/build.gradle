@@ -6,11 +6,11 @@ plugins {
 }
 
 android {
-  namespace 'com.example.miammiam6'
+  namespace 'com.example.miammiam7'
   compileSdk 34
 
   defaultConfig {
-    applicationId "com.example.miammiam6"
+    applicationId "com.example.miammiam7"
     minSdk 24
     targetSdk 34
     versionCode 1

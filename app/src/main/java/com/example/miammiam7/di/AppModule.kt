@@ -1,9 +1,8 @@
-package com.example.miammiam6.di
+package com.example.miammiam7.di
 
 import android.content.Context
-import com.example.miammiam6.data.AppDatabase
-import com.example.miammiam6.repository.InventoryRepository
-import com.example.miammiam6.repository.ShoppingRepository
+import com.example.miammiam7.data.AppDatabase
+import com.example.miammiam7.repository.*
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -17,4 +16,5 @@ object AppModule {
   @Provides @Singleton fun provideDb(@ApplicationContext ctx: Context) = AppDatabase.get(ctx)
   @Provides @Singleton fun provideInventoryRepo(db: AppDatabase) = InventoryRepository(db.itemDao())
   @Provides @Singleton fun provideShoppingRepo(db: AppDatabase) = ShoppingRepository(db.shoppingDao())
+  @Provides @Singleton fun provideBarcodeRepo(db: AppDatabase) = BarcodeRepository(db.barcodeDao())
 }

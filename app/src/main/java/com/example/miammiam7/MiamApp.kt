@@ -1,4 +1,4 @@
-package com.example.miammiam6
+package com.example.miammiam7
 
 import android.app.Application
 import dagger.hilt.android.HiltAndroidApp

@@ -3,107 +3,39 @@
     "title": "Pâtes carbonara légère",
     "minutes": 20,
     "serves": 2,
-    "seasonTags": [
-      "hiver",
-      "printemps",
-      "été",
-      "automne"
-    ],
-    "mealTags": [
-      "midi",
-      "soir"
-    ],
+    "seasonTags": ["hiver", "printemps", "été", "automne"],
+    "mealTags": ["midi", "soir"],
     "ingredients": [
-      {
-        "name": "Pâtes",
-        "qty": 180,
-        "unit": "g"
-      },
-      {
-        "name": "Œufs",
-        "qty": 2,
-        "unit": "piece"
-      },
-      {
-        "name": "Lait",
-        "qty": 50,
-        "unit": "ml"
-      },
-      {
-        "name": "Lardons",
-        "qty": 80,
-        "unit": "g"
-      },
-      {
-        "name": "Parmesan",
-        "qty": 20,
-        "unit": "g"
-      }
+      { "name": "Pâtes", "qty": 180, "unit": "g" },
+      { "name": "Œufs", "qty": 2, "unit": "piece" },
+      { "name": "Lait", "qty": 50, "unit": "ml" },
+      { "name": "Lardons", "qty": 80, "unit": "g" },
+      { "name": "Parmesan", "qty": 20, "unit": "g" }
     ]
   },
   {
     "title": "Poêlée poulet-légumes",
     "minutes": 25,
     "serves": 2,
-    "seasonTags": [
-      "printemps",
-      "été",
-      "automne"
-    ],
-    "mealTags": [
-      "midi",
-      "soir"
-    ],
+    "seasonTags": ["printemps", "été", "automne"],
+    "mealTags": ["midi", "soir"],
     "ingredients": [
-      {
-        "name": "Poulet",
-        "qty": 250,
-        "unit": "g"
-      },
-      {
-        "name": "Carotte",
-        "qty": 150,
-        "unit": "g"
-      },
-      {
-        "name": "Tomate",
-        "qty": 150,
-        "unit": "g"
-      },
-      {
-        "name": "Petits pois surgelés",
-        "qty": 100,
-        "unit": "g"
-      }
+      { "name": "Poulet", "qty": 250, "unit": "g" },
+      { "name": "Carotte", "qty": 150, "unit": "g" },
+      { "name": "Tomate", "qty": 150, "unit": "g" },
+      { "name": "Petits pois surgelés", "qty": 100, "unit": "g" }
     ]
   },
   {
     "title": "Soupe de légumes",
     "minutes": 30,
     "serves": 2,
-    "seasonTags": [
-      "hiver"
-    ],
-    "mealTags": [
-      "midi",
-      "soir"
-    ],
+    "seasonTags": ["hiver"],
+    "mealTags": ["midi", "soir"],
     "ingredients": [
-      {
-        "name": "Carotte",
-        "qty": 200,
-        "unit": "g"
-      },
-      {
-        "name": "Pomme de terre",
-        "qty": 200,
-        "unit": "g"
-      },
-      {
-        "name": "Lait",
-        "qty": 200,
-        "unit": "ml"
-      }
+      { "name": "Carotte", "qty": 200, "unit": "g" },
+      { "name": "Pomme de terre", "qty": 200, "unit": "g" },
+      { "name": "Lait", "qty": 200, "unit": "ml" }
     ]
   }
 ]

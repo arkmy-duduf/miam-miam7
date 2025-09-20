@@ -1,4 +1,4 @@
-package com.example.miammiam6
+package com.example.miammiam7
 
 import android.Manifest
 import android.content.Context
@@ -14,21 +14,25 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.common.InputImage
 import java.util.concurrent.Executors
 
 @Composable
-fun ScanScreen(onClose: () -> Unit, onBarcode: (String) -> Unit, onAddToShopping: (String) -> Unit) {
+fun ScanScreen(
+  onClose: () -> Unit,
+  onBarcode: (String) -> Unit,
+  onAddToShopping: (String) -> Unit,
+  onMapBarcode: (String) -> Unit
+) {
   val context = LocalContext.current
   var hasPermission by remember { mutableStateOf(false) }
   val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
     hasPermission = it
   }
-
   var last by remember { mutableStateOf<String?>(null) }
 
   LaunchedEffect(Unit) { launcher.launch(Manifest.permission.CAMERA) }
@@ -49,9 +53,13 @@ fun ScanScreen(onClose: () -> Unit, onBarcode: (String) -> Unit, onAddToShopping
     }
     Spacer(Modifier.height(8.dp))
     if (last != null) {
-      Text("Dernier code : " + last)
+      Row {
+        Button(onClick = { onAddToShopping(last!!) }) { Text("Ajouter à la liste d’achats") }
+        Spacer(Modifier.width(8.dp))
+        OutlinedButton(onClick = { onMapBarcode(last!!) }) { Text("Associer à un produit") }
+      }
       Spacer(Modifier.height(6.dp))
-      Button(onClick = { onAddToShopping(last!!) }) { Text("Ajouter à la liste d’achats") }
+      Text("Dernier code : " + last)
     }
   }
 }
@@ -102,7 +110,7 @@ private fun CameraPreview(modifier: Modifier = Modifier, onBarcode: (String) -> 
   }, modifier = modifier)
 }
 
-// Helper to get LifecycleOwner from Context inside AndroidView
+// Récupère un LifecycleOwner depuis le contexte d’AndroidView
 private fun Context.findLifecycleOwner(): androidx.lifecycle.LifecycleOwner =
   when (this) {
     is androidx.lifecycle.LifecycleOwner -> this

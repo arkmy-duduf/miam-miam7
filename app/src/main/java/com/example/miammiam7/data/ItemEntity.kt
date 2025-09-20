@@ -1,4 +1,4 @@
-package com.example.miammiam6.data
+package com.example.miammiam7.data
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey

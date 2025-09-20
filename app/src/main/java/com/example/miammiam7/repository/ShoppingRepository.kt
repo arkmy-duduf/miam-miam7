@@ -1,7 +1,7 @@
-package com.example.miammiam6.repository
+package com.example.miammiam7.repository
 
-import com.example.miammiam6.data.ShoppingItemEntity
-import com.example.miammiam6.data.dao.ShoppingDao
+import com.example.miammiam7.data.ShoppingItemEntity
+import com.example.miammiam7.data.dao.ShoppingDao
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -16,4 +16,5 @@ class ShoppingRepository @Inject constructor(
   }
   suspend fun setChecked(id: Long, checked: Boolean) = dao.setChecked(id, checked)
   suspend fun deleteChecked() = dao.deleteChecked()
+  suspend fun update(item: ShoppingItemEntity) = dao.update(item)
 }

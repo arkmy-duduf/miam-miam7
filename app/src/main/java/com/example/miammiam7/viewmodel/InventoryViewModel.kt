@@ -1,9 +1,9 @@
-package com.example.miammiam6.viewmodel
+package com.example.miammiam7.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.miammiam6.data.ItemEntity
-import com.example.miammiam6.repository.InventoryRepository
+import com.example.miammiam7.data.ItemEntity
+import com.example.miammiam7.repository.InventoryRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +22,7 @@ class InventoryViewModel @Inject constructor(
     viewModelScope.launch { repo.add(name, unit, qty, location) }
   }
 
-  fun consume(id: Long, delta: Double) {
-    viewModelScope.launch { repo.consume(id, delta) }
+  fun consumeByName(name: String, qty: Double) {
+    viewModelScope.launch { repo.consumeByName(name, qty) }
   }
 }
