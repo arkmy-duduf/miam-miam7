@@ -25,8 +25,10 @@ import com.example.miammiam7.viewmodel.*
 import com.example.miammiam7.data.ItemEntity
 
 data class Ingredient(val name: String, val qty: Double, val unit: String)
-data class Recipe(val title: String, val minutes: Int, val serves: Int,
-                  val seasonTags: List<String>, val mealTags: List<String>, val ingredients: List<Ingredient>)
+data class Recipe(
+  val title: String, val minutes: Int, val serves: Int,
+  val seasonTags: List<String>, val mealTags: List<String>, val ingredients: List<Ingredient>
+)
 
 suspend fun loadRecipes(context: Context): List<Recipe> = withContext(Dispatchers.IO) {
   val text = context.assets.open("recipes.json").bufferedReader().use { it.readText() }
@@ -62,33 +64,28 @@ class MainActivity : ComponentActivity() {
 fun App() {
   val nav = rememberNavController()
   var lastScan by remember { mutableStateOf<String?>(null) }
+
   MaterialTheme {
     Scaffold(topBar = { TopAppBar(title = { Text("Miam-Miam 7") }) }) { pad ->
       NavHost(navController = nav, startDestination = "home", modifier = Modifier.padding(pad)) {
+
         composable("home") { HomeScreen(nav, lastScan) }
+
         composable("inventory") { InventoryScreen(nav) }
+
         composable("shopping") { ShoppingScreen(nav) }
+
         composable("suggestions") { SuggestionsScreen(nav) }
+
+        // ✅ Route scan isolée dans un composable : aucun appel @Composable dans des callbacks
         composable("scan") {
-          val shopVm: ShoppingViewModel = hiltViewModel()
-          ScanScreen(
+          ScanRoute(
             onClose = { nav.popBackStack() },
-            onBarcode = { value -> lastScan = value },
-            onAddToShopping = { code ->
-              val bvm: BarcodeViewModel = hiltViewModel()
-              val scope = rememberCoroutineScope()
-              scope.launch {
-                val map = bvm.get(code)
-                if (map != null) {
-                  shopVm.add(map.name, map.unit, map.defaultQty, barcode = code)
-                } else {
-                  shopVm.add(name = "Produit $code", unit = "piece", qty = 1.0, barcode = code)
-                }
-              }
-            },
+            onLastScan = { last -> lastScan = last },
             onMapBarcode = { code -> nav.navigate("barcodeMap/$code") }
           )
         }
+
         composable("barcodeMap/{code}") { backStackEntry ->
           val code = backStackEntry.arguments?.getString("code") ?: ""
           BarcodeMapScreen(code = code, onBack = { nav.popBackStack() })
@@ -98,10 +95,42 @@ fun App() {
   }
 }
 
+/** Composable « route » pour le scan : on crée ici les VM et scopes (dans un vrai contexte @Composable) */
+@Composable
+private fun ScanRoute(
+  onClose: () -> Unit,
+  onLastScan: (String) -> Unit,
+  onMapBarcode: (String) -> Unit
+) {
+  val shopVm: ShoppingViewModel = hiltViewModel()
+  val bvm: BarcodeViewModel = hiltViewModel()
+  val scope = rememberCoroutineScope()
+
+  ScanScreen(
+    onClose = onClose,
+    onBarcode = { code -> onLastScan(code) },
+    onAddToShopping = { code ->
+      // ✅ On utilise scope / bvm / shopVm créés AU-DESSUS (dans un scope composable)
+      scope.launch {
+        val map = bvm.get(code)
+        if (map != null) {
+          shopVm.add(map.name, map.unit, map.defaultQty, barcode = code)
+        } else {
+          shopVm.add(name = "Produit $code", unit = "piece", qty = 1.0, barcode = code)
+        }
+      }
+    },
+    onMapBarcode = onMapBarcode
+  )
+}
+
 @Composable
 fun HomeScreen(nav: NavHostController, lastScan: String?) {
   Column(Modifier.padding(16.dp)) {
-    Text("Stock + Recettes + Scan + Liste d’achats + Cuisiner + Mapping code-barres ✅", style = MaterialTheme.typography.titleMedium)
+    Text(
+      "Stock + Recettes + Scan + Liste d’achats + Cuisiner + Mapping code-barres ✅",
+      style = MaterialTheme.typography.titleMedium
+    )
     Spacer(Modifier.height(12.dp))
     Row {
       Button(onClick = { nav.navigate("inventory") }) { Text("Stock") }
@@ -169,7 +198,11 @@ fun InventoryScreen(nav: NavHostController, vm: InventoryViewModel = hiltViewMod
 }
 
 @Composable
-fun ShoppingScreen(nav: NavHostController, vm: ShoppingViewModel = hiltViewModel(), invVm: InventoryViewModel = hiltViewModel()) {
+fun ShoppingScreen(
+  nav: NavHostController,
+  vm: ShoppingViewModel = hiltViewModel(),
+  invVm: InventoryViewModel = hiltViewModel()
+) {
   val items by vm.items.collectAsState(emptyList())
   var name by remember { mutableStateOf("") }
   var unit by remember { mutableStateOf("piece") }
@@ -203,7 +236,6 @@ fun ShoppingScreen(nav: NavHostController, vm: ShoppingViewModel = hiltViewModel
         OutlinedButton(onClick = { scope.launch { vm.deleteChecked() } }) { Text("Supprimer cochés") }
         Spacer(Modifier.width(8.dp))
         Button(onClick = {
-          // Transformer les lignes cochées en stock (Frigo par défaut)
           scope.launch {
             items.filter { it.checked }.forEach { line ->
               invVm.add(line.name, line.unit, line.quantity, "FRIDGE")
@@ -232,12 +264,16 @@ fun ShoppingScreen(nav: NavHostController, vm: ShoppingViewModel = hiltViewModel
 }
 
 @Composable
-fun SuggestionsScreen(nav: NavHostController, invVm: InventoryViewModel = hiltViewModel(), shopVm: ShoppingViewModel = hiltViewModel()) {
+fun SuggestionsScreen(
+  nav: NavHostController,
+  invVm: InventoryViewModel = hiltViewModel(),
+  shopVm: ShoppingViewModel = hiltViewModel()
+) {
   val ctx = androidx.compose.ui.platform.LocalContext.current
   val stock by invVm.items.collectAsState(emptyList())
   var recipes by remember { mutableStateOf<List<Recipe>>(emptyList()) }
   var people by remember { mutableStateOf(2) }
-  var meal by remember { mutableStateOf( "midi") }
+  var meal by remember { mutableStateOf("midi") }
   var season by remember { mutableStateOf(currentSeasonTag()) }
   val scope = rememberCoroutineScope()
 
@@ -248,13 +284,13 @@ fun SuggestionsScreen(nav: NavHostController, invVm: InventoryViewModel = hiltVi
     Spacer(Modifier.height(8.dp))
     Row {
       Text("Personnes: $people"); Spacer(Modifier.width(6.dp))
-      Button(onClick = { people = (people-1).coerceAtLeast(1) }) { Text("-") }
+      Button(onClick = { people = (people - 1).coerceAtLeast(1) }) { Text("-") }
       Spacer(Modifier.width(4.dp))
-      Button(onClick = { people = (people+1).coerceAtMost(6) }) { Text("+") }
+      Button(onClick = { people = (people + 1).coerceAtMost(6) }) { Text("+") }
       Spacer(Modifier.width(8.dp))
-      FilterChip(selected = meal=="midi", onClick = { meal="midi" }, label = { Text("Midi") })
+      FilterChip(selected = meal == "midi", onClick = { meal = "midi" }, label = { Text("Midi") })
       Spacer(Modifier.width(6.dp))
-      FilterChip(selected = meal=="soir", onClick = { meal="soir" }, label = { Text("Soir") })
+      FilterChip(selected = meal == "soir", onClick = { meal = "soir" }, label = { Text("Soir") })
       Spacer(Modifier.width(8.dp))
       Text("Saison: $season")
     }
@@ -270,7 +306,7 @@ fun SuggestionsScreen(nav: NavHostController, invVm: InventoryViewModel = hiltVi
         Card(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
           Column(Modifier.padding(12.dp)) {
             Text(r.title, style = MaterialTheme.typography.titleMedium)
-            Text("Prêt en ${r.minutes} min • Couverture ${"%.0f".format(cover*100)}% • Manquants: ${deltas.size}")
+            Text("Prêt en ${r.minutes} min • Couverture ${"%.0f".format(cover * 100)}% • Manquants: ${deltas.size}")
             if (deltas.isNotEmpty()) Text("À prévoir: " + deltas.joinToString { "${it.first} (${it.second} ${it.third})" })
             Spacer(Modifier.height(6.dp))
             Row {
@@ -281,7 +317,6 @@ fun SuggestionsScreen(nav: NavHostController, invVm: InventoryViewModel = hiltVi
                 Spacer(Modifier.width(8.dp))
               }
               Button(onClick = {
-                // “Cuisiner” : décrémente le stock
                 scope.launch {
                   r.ingredients.forEach { ing ->
                     val need = ing.qty * people / r.serves.toDouble()
@@ -292,59 +327,6 @@ fun SuggestionsScreen(nav: NavHostController, invVm: InventoryViewModel = hiltVi
             }
           }
         }
-      }
-    }
-  }
-}
-
-@Composable
-fun BarcodeMapScreen(code: String, onBack: () -> Unit, vm: BarcodeViewModel = hiltViewModel()) {
-  val mappings by vm.mappings.collectAsState(emptyList())
-  var name by remember { mutableStateOf("") }
-  var unit by remember { mutableStateOf("piece") }
-  var qty by remember { mutableStateOf("1.0") }
-  val scope = rememberCoroutineScope()
-
-  LaunchedEffect(code) {
-    val existing = vm.get(code)
-    if (existing != null) {
-      name = existing.name
-      unit = existing.unit
-      qty = existing.defaultQty.toString()
-    }
-  }
-
-  Column(Modifier.fillMaxSize().padding(16.dp)) {
-    Row { OutlinedButton(onClick = onBack) { Text("← Retour") } }
-    Spacer(Modifier.height(8.dp))
-    Text("Associer le code $code à un produit")
-    Spacer(Modifier.height(8.dp))
-    OutlinedTextField(name, { name = it }, label = { Text("Nom du produit") }, modifier = Modifier.fillMaxWidth())
-    Spacer(Modifier.height(6.dp))
-    Row {
-      OutlinedTextField(unit, { unit = it }, label = { Text("Unité") })
-      Spacer(Modifier.width(8.dp))
-      OutlinedTextField(qty, { qty = it }, label = { Text("Qté par scan") })
-    }
-    Spacer(Modifier.height(8.dp))
-    Button(onClick = {
-      val q = qty.toDoubleOrNull() ?: 1.0
-      scope.launch { vm.upsert(code, name.ifBlank { "Produit $code" }, unit.ifBlank { "piece" }, q) }
-      onBack()
-    }) { Text("Enregistrer") }
-
-    Spacer(Modifier.height(16.dp))
-    Text("Mappings existants", style = MaterialTheme.typography.titleMedium)
-    LazyColumn {
-      items(mappings) { m ->
-        ListItem(
-          headlineContent = { Text("${m.name} • ${m.barcode}") },
-          supportingContent = { Text("${m.defaultQty} ${m.unit} / scan") },
-          trailingContent = {
-            OutlinedButton(onClick = { scope.launch { vm.delete(m.barcode) } }) { Text("Suppr") }
-          }
-        )
-        Divider()
       }
     }
   }
@@ -373,7 +355,7 @@ fun missingWithQuantities(r: Recipe, people: Int, stock: List<ItemEntity>): List
     val need = ing.qty * people / r.serves.toDouble()
     val onHand = stock.filter { it.name.equals(ing.name, true) }.sumOf { it.quantity }
     val delta = (need - onHand).coerceAtLeast(0.0)
-    if (delta > 1e-6) result += Triple(ing.name, kotlin.math.ceil(delta * 100.0)/100.0, ing.unit)
+    if (delta > 1e-6) result += Triple(ing.name, kotlin.math.ceil(delta * 100.0) / 100.0, ing.unit)
   }
   return result
 }
